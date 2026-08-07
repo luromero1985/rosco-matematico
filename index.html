@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Rosco de Matemática — 1° año</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #161A3C;
+    --bg-2: #1F2454;
+    --ring-track: #2A2F63;
+    --chip: #F4EFE3;
+    --chip-text: #161A3C;
+    --gold: #F2B84B;
+    --correct: #57B583;
+    --wrong: #E86A5C;
+    --pass: #6C72B0;
+    --muted: #A7ABDA;
+    --white: #FDFCF8;
+    --highlight: #7EE8D8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse at 50% -10%, var(--bg-2) 0%, var(--bg) 60%);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    padding: clamp(16px, 4vw, 40px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 20px;
+  }
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: clamp(24px, 4vw, 38px);
+    margin: 4px 0 0 0;
+    text-align:center;
+    letter-spacing: 0.5px;
+  }
+  .subtitle{
+    color: var(--muted);
+    font-size: clamp(13px, 2vw, 16px);
+    text-align:center;
+    margin-top:-8px;
+    max-width: 520px;
+  }
+  .topbar{
+    display:flex;
+    gap: 14px;
+    align-items:center;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .pill{
+    background: var(--bg-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight:600;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .pill b{color: var(--gold); font-family:'Baloo 2';}
+  .pill.correct b{color: var(--correct);}
+  .pill.wrong b{color: var(--wrong);}
+
+  #timerControls{display:flex; gap:8px;}
+  .iconbtn{
+    background: var(--bg-2);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter';
+  }
+  .iconbtn:hover{ border-color: var(--gold); }
+
+  .stage{
+    position: relative;
+    width: min(88vw, 560px);
+    height: min(88vw, 560px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #ring{ position:absolute; inset:0; }
+  .letter-chip{
+    position:absolute;
+    width: clamp(30px, 8vw, 44px);
+    height: clamp(30px, 8vw, 44px);
+    border-radius: 50%;
+    background: var(--chip);
+    color: var(--chip-text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Baloo 2';
+    font-weight:700;
+    font-size: clamp(13px, 3vw, 18px);
+    transform: translate(-50%,-50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+    border: 2px solid transparent;
+  }
+  .letter-chip.correct{ background: var(--correct); color: var(--white); }
+  .letter-chip.wrong{ background: var(--wrong); color: var(--white); }
+  .letter-chip.active{
+    background: var(--gold);
+    transform: translate(-50%,-50%) scale(1.28);
+    box-shadow: 0 0 0 5px rgba(242,184,75,0.28), 0 4px 14px rgba(0,0,0,0.4);
+    z-index: 5;
+  }
+
+  .center-card{
+    width: min(60vw, 320px);
+    min-height: min(60vw, 320px);
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid rgba(255,255,255,0.08);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: clamp(16px, 5vw, 34px);
+    gap: 10px;
+  }
+  .clue-tag{
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+    font-weight:700;
+  }
+  .clue-text{
+    font-size: clamp(13px, 2.6vw, 16px);
+    line-height: 1.45;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .answer-text{
+    font-family:'Baloo 2';
+    font-weight:800;
+    font-size: clamp(18px, 3.4vw, 24px);
+    color: var(--gold);
+    min-height: 26px;
+    visibility:hidden;
+  }
+  .answer-text.shown{ visibility:visible; }
+  .answer-text .hl{ color: var(--highlight); }
+
+  .controls{
+    display:flex;
+    gap: 12px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .btn{
+    border:none;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-family:'Inter';
+    font-weight:700;
+    font-size: 14px;
+    cursor:pointer;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{ filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active{ transform: translateY(0); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+  .btn-correct{ background: var(--correct); color: #0C2B18; }
+  .btn-wrong{ background: var(--wrong); color: #350A06; }
+  .btn-pass{ background: var(--pass); color: var(--white); }
+  .btn-reveal{ background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.25); }
+
+  .answer-row{
+    display:flex;
+    gap: 10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    width: min(92vw, 420px);
+  }
+  .answer-input{
+    flex: 1 1 220px;
+    min-width: 160px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.18);
+    background: var(--bg-2);
+    color: var(--white);
+    font-family:'Inter';
+    font-weight:600;
+    font-size: 15px;
+    padding: 12px 16px;
+    text-transform: uppercase;
+    outline:none;
+  }
+  .answer-input:focus{ border-color: var(--gold); }
+  .answer-input:disabled{ opacity:0.5; }
+  .answer-input.flash-correct{ border-color: var(--correct); }
+  .answer-input.flash-wrong{ border-color: var(--wrong); }
+
+  #endScreen{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap: 14px;
+    text-align:center;
+    background: var(--bg-2);
+    border-radius: 20px;
+    padding: 30px clamp(16px,5vw,40px);
+    max-width: 640px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  #endScreen h2{ font-family:'Baloo 2'; font-size: 28px; margin:0; }
+  #summary{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+    gap:8px;
+    width:100%;
+    text-align:left;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+  #summary div{
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+  }
+  #summary .ok{ color: var(--correct); font-weight:700; }
+  #summary .no{ color: var(--wrong); font-weight:700; }
+  #restartBtn{ background: var(--gold); color:#3A2400; }
+
+  footer{ color: var(--muted); font-size:12px; text-align:center; margin-top:6px; }
+</style>
+</head>
+<body>
+
+  <h1>🔤 El Rosco de Matemática</h1>
+  <div class="subtitle">Cierre del cuatrimestre — 1° año. Un/a estudiante lee la consigna, el resto responde antes de que se acabe el tiempo.</div>
+
+  <div class="topbar">
+    <div class="pill correct">✔ <b id="scoreCorrect">0</b></div>
+    <div class="pill wrong">✘ <b id="scoreWrong">0</b></div>
+    <div class="pill">⏳ <b id="scorePending">25</b></div>
+    <div id="timerControls">
+      <div class="pill">⏱ <b id="timerDisplay">03:00</b></div>
+      <button class="iconbtn" id="startBtn">▶ Iniciar</button>
+      <button class="iconbtn" id="pauseBtn" disabled>⏸ Pausa</button>
+    </div>
+    <button class="iconbtn" id="gameRestartBtn" style="border-color: var(--gold);">↺ Reiniciar juego</button>
+  </div>
+
+  <div class="stage">
+    <svg id="ring"></svg>
+    <div class="center-card">
+      <div class="clue-tag" id="clueTag">Empieza con A</div>
+      <div class="clue-text" id="clueText">Cargando...</div>
+      <div class="answer-text" id="answerText"></div>
+    </div>
+  </div>
+
+  <div class="answer-row">
+    <input type="text" id="answerInput" class="answer-input" placeholder="Escribí la palabra..." autocomplete="off" disabled>
+    <button class="btn btn-correct" id="submitBtn" disabled>✔ Responder</button>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-reveal" id="revealBtn">👁 Mostrar respuesta</button>
+    <button class="btn btn-pass" id="passBtn">↻ Pasapalabra</button>
+  </div>
+
+  <div id="endScreen">
+    <h2>🏁 ¡Rosco terminado!</h2>
+    <div id="finalScore" style="font-family:'Baloo 2'; font-size:20px;"></div>
+    <div id="summary"></div>
+    <button class="btn" id="restartBtn">Jugar de nuevo</button>
+  </div>
+
+  <footer>Hecho para jugar en clase · click en una letra del anillo no hace nada, usá los botones de abajo</footer>
+
+<script>
+const DATA = [
+  {l:"A", type:"Empieza con A", clue:"Propiedad de la suma y la multiplicación que permite AGRUPAR los números de distinta manera sin alterar el resultado.", answer:"ASOCIATIVA"},
+  {l:"B", type:"Empieza con B", clue:"Diagrama que representa datos mediante rectángulos cuya altura indica la cantidad o frecuencia de cada categoría.", answer:"BARRAS"},
+  {l:"C", type:"Empieza con C", clue:"Propiedad de la suma y la multiplicación que permite CAMBIAR EL ORDEN de los números sin alterar el resultado.", answer:"CONMUTATIVA"},
+  {l:"D", type:"Empieza con D", clue:"Propiedad de la multiplicación y división, contraria a \"sacar factor común\".", answer:"DISTRIBUTIVA"},
+  {l:"E", type:"Contiene la E", clue:"Nombre de la propiedad: descomposición del divisor en .....", answer:"FACTORES"},
+  {l:"F", type:"Empieza con F", clue:"Cantidad de veces que se repite un dato en una encuesta.", answer:"FRECUENCIA"},
+  {l:"G", type:"Empieza con G", clue:"Rama de la matemática que estudia las figuras, los cuerpos y sus características.", answer:"GEOMETRÍA"},
+  {l:"H", type:"Empieza con H", clue:"En la escuadra, el lado que no es cateto.", answer:"HIPOTENUSA"},
+  {l:"I", type:"Contiene la I", clue:"Grupo de figuras geométricas que tienen como característica que sus lados son rectos.", answer:"POLÍGONO"},
+  {l:"J", type:"Empieza con J", clue:"Se le pregunta a los jugadores de fútbol de un club de barrio cuántos jueves al mes tienen partido. ¿Cuál es la población en esta encuesta?", answer:"JUGADORES"},
+  {l:"K", type:"Empieza con K", clue:"Unidad de medida para distancia.", answer:"KILÓMETRO"},
+  {l:"L", type:"Empieza con L", clue:"Cada uno de los segmentos rectos que forman un polígono.", answer:"LADO"},
+  {l:"M", type:"Empieza con M", clue:"En estadística, con los datos ordenados de menor a mayor, es el que se encuentra justo en el medio.", answer:"MEDIANA"},
+  {l:"N", type:"Empieza con N", clue:"Conjunto de números que usamos para contar, ordenar y comparar.", answer:"NATURALES"},
+  {l:"O", type:"Empieza con O", clue:"Cálculos matemáticos como la suma, la resta, la multiplicación, división o la combinación de ellas.", answer:"OPERACIONES"},
+  {l:"P", type:"Empieza con P", clue:"Valor que representa a todos los datos de una encuesta.", answer:"PROMEDIO"},
+  {l:"Q", type:"Contiene la Q", clue:"Triángulo que tiene sus tres lados iguales.", answer:"EQUILÁTERO"},
+  {l:"R", type:"Empieza con R", clue:"¿Qué se hace con la información en estadística antes de organizarla, analizarla e interpretarla?", answer:"RECOLECTAR"},
+  {l:"S", type:"Contiene la S", clue:"Elemento que en las operaciones combinadas se usa para agrupar operaciones e indicar cuáles se resuelven primero.", answer:"PARÉNTESIS"},
+  {l:"T", type:"Empieza con T", clue:"En un cálculo combinado, cada una de las partes separadas por + o −, dentro de la cual se resuelven primero las multiplicaciones y divisiones.", answer:"TÉRMINOS"},
+  {l:"U", type:"Contiene la U", clue:"Triángulo que tiene un ángulo de 90°.", answer:"RECTÁNGULO"},
+  {l:"V", type:"Empieza con V", clue:"Punto donde se unen dos segmentos o lados.", answer:"VÉRTICE"},
+  {l:"X", type:"Contiene la X", clue:"En una potencia, es el encargado de indicar la cantidad de veces que se multiplica un número.", answer:"EXPONENTE"},
+  {l:"Y", type:"Contiene la Y", clue:"Se dice que la moda es el valor que se repite con ______ frecuencia entre los datos.", answer:"MAYOR"},
+  {l:"Z", type:"Contiene la Z", clue:"Posición en la que escribimos los cálculos combinados en secundaria.", answer:"HORIZONTAL"},
+];
+
+let status = DATA.map(()=> "pending"); // pending | correct | wrong
+let remaining = DATA.map((_,i)=>i);
+let idx = 0;
+let started = false;
+
+function setControlsEnabled(enabled){
+  document.getElementById('answerInput').disabled = !enabled;
+  document.getElementById('submitBtn').disabled = !enabled;
+  document.getElementById('passBtn').disabled = !enabled;
+  document.getElementById('revealBtn').disabled = !enabled;
+  document.getElementById('pauseBtn').disabled = !enabled;
+}
+
+function showStartPlaceholder(){
+  document.querySelectorAll('.letter-chip').forEach(c=> c.classList.remove('active','correct','wrong'));
+  clueTag.textContent = '';
+  clueText.textContent = 'Presioná ▶ Iniciar para comenzar';
+  answerText.classList.remove('shown');
+  answerText.innerHTML = '';
+  scoreCorrect.textContent = 0;
+  scoreWrong.textContent = 0;
+  scorePending.textContent = DATA.length;
+  document.getElementById('answerInput').value = '';
+  setControlsEnabled(false);
+}
+
+const ringSvg = document.getElementById('ring');
+const clueTag = document.getElementById('clueTag');
+const clueText = document.getElementById('clueText');
+const answerText = document.getElementById('answerText');
+const scoreCorrect = document.getElementById('scoreCorrect');
+const scoreWrong = document.getElementById('scoreWrong');
+const scorePending = document.getElementById('scorePending');
+const endScreen = document.getElementById('endScreen');
+
+function buildRing(){
+  ringSvg.innerHTML = "";
+  ringSvg.setAttribute('viewBox','0 0 100 100');
+  const n = DATA.length;
+  DATA.forEach((d,i)=>{
+    const angle = (i / n) * 2*Math.PI - Math.PI/2;
+    const cx = 50 + 44*Math.cos(angle);
+    const cy = 50 + 44*Math.sin(angle);
+    const chip = document.createElement('div');
+    chip.className = 'letter-chip';
+    chip.id = 'chip-'+i;
+    chip.textContent = d.l;
+    chip.style.left = cx + '%';
+    chip.style.top = cy + '%';
+    document.querySelector('.stage').appendChild(chip);
+  });
+}
+
+function highlightAnswer(word, letter){
+  let result = '';
+  for(let i=0;i<word.length;i++){
+    const ch = word[i];
+    const norm = ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+    if(norm === letter.toUpperCase()){
+      result += `<span class="hl">${ch}</span>`;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+function render(){
+  document.querySelectorAll('.letter-chip').forEach((c,i)=>{
+    c.classList.remove('active','correct','wrong');
+    if(status[i]==='correct') c.classList.add('correct');
+    if(status[i]==='wrong') c.classList.add('wrong');
+  });
+
+  scoreCorrect.textContent = status.filter(s=>s==='correct').length;
+  scoreWrong.textContent = status.filter(s=>s==='wrong').length;
+  scorePending.textContent = remaining.length;
+
+  if(remaining.length === 0){
+    document.querySelector('.stage').style.display='none';
+    document.querySelector('.controls').style.display='none';
+    showEnd();
+    return;
+  }
+
+  if(idx >= remaining.length) idx = 0;
+  const dataIndex = remaining[idx];
+  document.getElementById('chip-'+dataIndex).classList.add('active');
+  const d = DATA[dataIndex];
+  clueTag.textContent = d.type;
+  clueText.textContent = d.clue;
+  answerText.innerHTML = highlightAnswer(d.answer, d.l);
+  answerText.classList.remove('shown');
+  const input = document.getElementById('answerInput');
+  input.value = '';
+  if(started) input.focus();
+}
+
+function answerCurrent(result){
+  if(remaining.length===0) return;
+  const dataIndex = remaining[idx];
+  status[dataIndex] = result;
+  remaining.splice(idx,1);
+  if(idx >= remaining.length) idx = 0;
+  render();
+}
+
+function pass(){
+  if(remaining.length <= 1) return;
+  idx = (idx+1) % remaining.length;
+  render();
+}
+
+function normalize(str){
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+}
+
+function submitAnswer(){
+  if(!started || remaining.length===0) return;
+  const input = document.getElementById('answerInput');
+  const val = input.value;
+  if(!val.trim()) return;
+
+  const dataIndex = remaining[idx];
+  const d = DATA[dataIndex];
+  const isCorrect = normalize(val) === normalize(d.answer);
+
+  setControlsEnabled(false);
+  input.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
+  document.getElementById('chip-'+dataIndex).classList.add(isCorrect ? 'correct' : 'wrong');
+  answerText.innerHTML = highlightAnswer(d.answer, d.l);
+  answerText.classList.add('shown');
+  clueText.textContent = isCorrect ? '¡Correcto! 🎉' : `Incorrecto. Era: ${d.answer}`;
+
+  setTimeout(()=>{
+    input.classList.remove('flash-correct','flash-wrong');
+    answerCurrent(isCorrect ? 'correct' : 'wrong');
+    if(remaining.length > 0) setControlsEnabled(true);
+  }, 1100);
+}
+
+document.getElementById('submitBtn').addEventListener('click', submitAnswer);
+document.getElementById('answerInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') submitAnswer();
+});
+document.getElementById('passBtn').addEventListener('click', pass);
+document.getElementById('revealBtn').addEventListener('click', ()=>{
+  answerText.classList.toggle('shown');
+});
+
+function showEnd(){
+  endScreen.style.display = 'flex';
+  const okCount = status.filter(s=>s==='correct').length;
+  document.getElementById('finalScore').textContent = `Puntaje final: ${okCount} / ${DATA.length}`;
+  const summary = document.getElementById('summary');
+  summary.innerHTML = "";
+  DATA.forEach((d,i)=>{
+    const row = document.createElement('div');
+    const cls = status[i]==='correct' ? 'ok' : 'no';
+    const mark = status[i]==='correct' ? '✔' : '✘';
+    row.innerHTML = `<span>${d.l} — ${d.answer}</span><span class="${cls}">${mark}</span>`;
+    summary.appendChild(row);
+  });
+}
+
+function resetToStart(){
+  clearInterval(timerInterval);
+  timerInterval = null;
+  started = false;
+  timeLeft = 180;
+  timerDisplay.textContent = formatTime(timeLeft);
+  pauseBtn.textContent = '⏸ Pausa';
+  status = DATA.map(()=> "pending");
+  remaining = DATA.map((_,i)=>i);
+  idx = 0;
+  endScreen.style.display='none';
+  document.querySelector('.stage').style.display='flex';
+  document.querySelector('.controls').style.display='flex';
+  showStartPlaceholder();
+}
+document.getElementById('restartBtn').addEventListener('click', resetToStart);
+document.getElementById('gameRestartBtn').addEventListener('click', ()=>{
+  if(confirm('¿Reiniciar el rosco desde el principio?')) resetToStart();
+});
+
+// Timer: arranca en 3:00 y cuenta regresivo
+let timeLeft = 180;
+let timerInterval = null;
+const timerDisplay = document.getElementById('timerDisplay');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+
+function formatTime(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return `${m}:${sec}`;
+}
+function tick(){
+  timeLeft--;
+  timerDisplay.textContent = formatTime(Math.max(timeLeft,0));
+  if(timeLeft<=0){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    pauseBtn.disabled = true;
+  }
+}
+
+function startGame(){
+  // Iniciar SIEMPRE arranca de cero: reinicia el rosco y el tiempo juntos, sin doble botón.
+  clearInterval(timerInterval);
+  status = DATA.map(()=> "pending");
+  remaining = DATA.map((_,i)=>i);
+  idx = 0;
+  started = true;
+  timeLeft = 180;
+  timerDisplay.textContent = formatTime(timeLeft);
+  pauseBtn.textContent = '⏸ Pausa';
+  timerInterval = setInterval(tick, 1000);
+  setControlsEnabled(true);
+  render();
+}
+startBtn.addEventListener('click', startGame);
+
+pauseBtn.addEventListener('click', ()=>{
+  if(!started) return;
+  if(timerInterval){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    pauseBtn.textContent = '▶ Reanudar';
+  } else if(timeLeft > 0){
+    timerInterval = setInterval(tick, 1000);
+    pauseBtn.textContent = '⏸ Pausa';
+  }
+});
+
+buildRing();
+showStartPlaceholder();
+</script>
+</body>
+</html>
