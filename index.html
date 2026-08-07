@@ -278,7 +278,6 @@
   </div>
 
   <div class="controls">
-    <button class="btn btn-reveal" id="revealBtn">👁 Mostrar respuesta</button>
     <button class="btn btn-pass" id="passBtn">↻ Pasapalabra</button>
   </div>
 
@@ -329,7 +328,6 @@ function setControlsEnabled(enabled){
   document.getElementById('answerInput').disabled = !enabled;
   document.getElementById('submitBtn').disabled = !enabled;
   document.getElementById('passBtn').disabled = !enabled;
-  document.getElementById('revealBtn').disabled = !enabled;
   document.getElementById('pauseBtn').disabled = !enabled;
 }
 
@@ -466,9 +464,6 @@ document.getElementById('answerInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter') submitAnswer();
 });
 document.getElementById('passBtn').addEventListener('click', pass);
-document.getElementById('revealBtn').addEventListener('click', ()=>{
-  answerText.classList.toggle('shown');
-});
 
 function showEnd(){
   endScreen.style.display = 'flex';
